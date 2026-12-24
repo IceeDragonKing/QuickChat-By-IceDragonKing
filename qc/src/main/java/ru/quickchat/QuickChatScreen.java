@@ -270,4 +270,3 @@ public class QuickChatScreen extends Screen {
         }
     }
 }
-}
