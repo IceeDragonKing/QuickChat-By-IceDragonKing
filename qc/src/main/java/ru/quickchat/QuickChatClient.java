@@ -66,7 +66,15 @@ public class QuickChatClient implements ClientModInitializer {
                             String message = line
                                     .replace("{target}", targetName)
                                     .replace("{lek}", lekName);
-                            client.player.networkHandler.sendChatMessage(message);
+                            if (message.startsWith("/")) {
+    String command = message.substring(1).trim();
+
+    if (!command.isEmpty()) {
+        client.player.networkHandler.sendChatCommand(command);
+    }
+} else {
+    client.player.networkHandler.sendChatMessage(message);
+}
                         }
                     }
                 }
