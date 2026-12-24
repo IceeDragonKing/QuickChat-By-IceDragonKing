@@ -225,9 +225,11 @@ public class QuickChatScreen extends Screen {
     }
 
     private void drawCrossIcon(DrawContext context, int cx, int cy, int color) {
-        for (int i = -5; i <= 5; i++) {
-            context.fill(cx + i, cy + i, cx + i + 2, cy + i + 2, color);
-            context.fill(cx + i, cy - i, cx + i + 2, cy - i + 2, color);
+        // Symmetric 3px pixel-art X: five aligned blocks per diagonal.
+        for (int step = 0; step < 5; step++) {
+            int offset = -6 + step * 3;
+            context.fill(cx + offset, cy + offset, cx + offset + 3, cy + offset + 3, color);
+            context.fill(cx + offset, cy - offset - 2, cx + offset + 3, cy - offset + 1, color);
         }
     }
 
@@ -265,7 +267,7 @@ public class QuickChatScreen extends Screen {
         context.fill(left, top, right, bottom, 0xFF11141B);
         context.fill(left + 3, top + 3, right - 3, bottom - 3, 0xFF191D26);
 
-        // Header and cyan chat logo.
+        // Header and cyan snowflake logo.
         context.fill(left + 2, top + 2, right - 2, top + 58, 0xFF171B24);
         context.fill(left + 2, top + 58, right - 2, top + 60, 0xFF0B0D12);
         drawSnowflake(context, left + 42, top + 31, 0xFF20B9E8);
@@ -324,9 +326,11 @@ public class QuickChatScreen extends Screen {
                     keyY + widgets.keyButton.getHeight() + 1, 0xFF20B9E8);
             context.fill(keyX + 2, keyY + 2, keyX + widgets.keyButton.getWidth() - 2,
                     keyY + widgets.keyButton.getHeight() - 2, 0xFF1A202A);
-            drawCenteredPlain(context,
-                    Text.literal("Клавиша: " + QuickChatClient.keyName(QuickChatClient.BINDS.get(i).keyCode)),
-                    keyX + widgets.keyButton.getWidth() / 2, keyY + 7, 0xFFF0F3F8);
+            String keyLabel = QuickChatClient.keyName(QuickChatClient.BINDS.get(i).keyCode);
+            drawCenteredPlain(context, Text.literal("КЛАВИША"), keyX + widgets.keyButton.getWidth() / 2,
+                    keyY + 3, 0xFF9AA7B8);
+            drawCenteredPlain(context, Text.literal(keyLabel), keyX + widgets.keyButton.getWidth() / 2,
+                    keyY + 12, 0xFF35D2F5);
 
             int delX = widgets.removeBindButton.getX();
             int delY = widgets.removeBindButton.getY();
@@ -340,8 +344,8 @@ public class QuickChatScreen extends Screen {
                     addY + widgets.addMessageButton.getHeight() + 1, 0xFF3B4352);
             context.fill(addX + 2, addY + 2, addX + widgets.addMessageButton.getWidth() - 2,
                     addY + widgets.addMessageButton.getHeight() - 2, 0xFF1B2029);
-            context.drawCenteredTextWithShadow(textRenderer, Text.literal("Добавить сообщение"),
-                    addX + widgets.addMessageButton.getWidth() / 2, addY + 9, 0xFF20B9E8);
+            drawCenteredPlain(context, Text.literal("+  Добавить сообщение"),
+                    addX + widgets.addMessageButton.getWidth() / 2, addY + 9, 0xFF35D2F5);
 
             for (ButtonWidget remove : widgets.removeMessageButtons) {
                 int rx = remove.getX();
@@ -356,7 +360,7 @@ public class QuickChatScreen extends Screen {
         int newY = bottom - 70;
         context.fill(left + 15, newY - 1, right - 15, newY + 31, 0xFF159BCB);
         context.fill(left + 18, newY + 2, right - 18, newY + 28, 0xFF20B9E8);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Новый бинд"),
+        drawCenteredPlain(context, Text.literal("+  Новый бинд"),
                 width / 2, newY + 9, 0xFF07131C);
 
         int closeX = right - 42;
