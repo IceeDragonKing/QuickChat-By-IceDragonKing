@@ -111,8 +111,8 @@ public class QuickChatScreen extends Screen {
             client.setScreen(new QuickChatScreen());
         }).dimensions(left + 16, height - FOOTER_HEIGHT - 40, panelWidth() - 32, 34).build());
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("×"), button -> close())
-                .dimensions(right - 34, HEADER_TOP + 2, 22, 22).build());
+        addDrawableChild(ButtonWidget.builder(Text.empty(), button -> close())
+                .dimensions(right - 42, HEADER_TOP + 2, 26, 26).build());
 
         positionAll();
     }
@@ -197,6 +197,28 @@ public class QuickChatScreen extends Screen {
         super.close();
     }
 
+
+    private void drawCloseButton(DrawContext context, int x, int y, boolean hovered) {
+        int border = hovered ? 0xFFB96B58 : 0xFF75664C;
+        int face = hovered ? 0xFF392329 : 0xFF20232B;
+        int cross = hovered ? 0xFFFFB5A4 : 0xFFE5D6B8;
+
+        context.fill(x - 1, y - 1, x + 27, y + 27, 0xFF08090D);
+        context.fill(x, y, x + 26, y + 26, border);
+        context.fill(x + 2, y + 2, x + 24, y + 24, face);
+        context.fill(x + 4, y + 4, x + 22, y + 22, 0xFF292B33);
+
+        // Two clean stepped diagonals form a crisp Minecraft-style X.
+        int[][] pixels = {
+                {7, 6}, {9, 8}, {11, 10}, {13, 12}, {15, 14},
+                {15, 6}, {13, 8}, {11, 10}, {9, 12}, {7, 14}
+        };
+        for (int[] pixel : pixels) {
+            context.fill(x + pixel[0], y + pixel[1],
+                    x + pixel[0] + 3, y + pixel[1] + 3, cross);
+        }
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         // Inventory-style backdrop: darkened world with a compact, gold-framed window.
@@ -218,7 +240,6 @@ public class QuickChatScreen extends Screen {
         context.drawText(textRenderer, Text.literal("QUICKCHAT"), left + 20, top + 15, 0xFF70E879, true);
         context.drawText(textRenderer, Text.literal("Быстрые сообщения и команды"), left + 20, top + 30,
                 0xFFD0C8B8, false);
-        context.drawText(textRenderer, Text.literal("×"), right - 29, top + 14, 0xFFE8D8B8, true);
 
         // Each bind is a dark inventory card with a gold edge and recessed message slots.
         for (int i = 0; i < bindWidgets.size(); i++) {
@@ -259,6 +280,11 @@ public class QuickChatScreen extends Screen {
                 width / 2, bottom - 32, 0xFFC9BEAA);
 
         super.render(context, mouseX, mouseY, delta);
+
+        // Custom pixel-art close control, drawn over the invisible clickable widget.
+        drawCloseButton(context, right - 42, top + 8,
+                mouseX >= right - 42 && mouseX < right - 16
+                        && mouseY >= top + 8 && mouseY < top + 34);
 
         if (contentHeight() > visibleContentBottom() - CONTENT_TOP) {
             context.drawText(textRenderer, Text.literal("Колесо мыши — прокрутка"), left + 18,
