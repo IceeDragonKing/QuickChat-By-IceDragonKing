@@ -199,57 +199,75 @@ public class QuickChatScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Inventory-style backdrop: darkened world with a compact, gold-framed window.
         renderBackground(context, mouseX, mouseY, delta);
         int left = panelLeft();
         int right = left + panelWidth();
         int top = panelTop();
         int bottom = panelBottom();
 
-        // Main dark panel, subtle border and cyan header accent.
-        context.fill(left - 1, top - 1, right + 1, bottom + 1, 0xFF080D16);
-        context.fill(left, top, right, bottom, 0xF0181D27);
-        context.fill(left, top, right, top + 3, 0xFF22BCEB);
-        context.fill(left + 1, top + 54, right - 1, top + 56, 0xFF303744);
+        // Outer gold frame and inset dark panel.
+        context.fill(left - 3, top - 3, right + 3, bottom + 3, 0xFF090B10);
+        context.fill(left - 2, top - 2, right + 2, bottom + 2, 0xFFE5B85F);
+        context.fill(left, top, right, bottom, 0xFF171820);
+        context.fill(left + 3, top + 3, right - 3, bottom - 3, 0xFF24232A);
+        context.fill(left + 8, top + 8, right - 8, top + 48, 0xFF17191F);
+        context.fill(left + 8, top + 49, right - 8, top + 50, 0xFF6D5735);
 
-        // Header logo and title.
-        context.fill(left + 18, top + 14, left + 52, top + 45, 0xFF20B9E8);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("•••"), left + 35, top + 23, 0xFF06202C);
-        context.drawText(textRenderer, Text.literal("Quick"), left + 66, top + 13, 0xFFFFFFFF, true);
-        context.drawText(textRenderer, Text.literal("Chat"), left + 111, top + 13, 0xFF20BCEB, true);
-        context.drawText(textRenderer, Text.literal("Настройка быстрых сообщений"), left + 66, top + 34, 0xFFB5BECE, false);
+        // Inventory-style title.
+        context.drawText(textRenderer, Text.literal("QUICKCHAT"), left + 20, top + 15, 0xFF70E879, true);
+        context.drawText(textRenderer, Text.literal("Быстрые сообщения и команды"), left + 20, top + 30,
+                0xFFD0C8B8, false);
+        context.drawText(textRenderer, Text.literal("×"), right - 29, top + 14, 0xFFE8D8B8, true);
 
+        // Each bind is a dark inventory card with a gold edge and recessed message slots.
         for (int i = 0; i < bindWidgets.size(); i++) {
             BindWidgets widgets = bindWidgets.get(i);
             int y = widgets.y;
             int cardBottom = y + widgets.height - 2;
             if (cardBottom < CONTENT_TOP || y > visibleContentBottom()) continue;
-            int cardLeft = cardLeft();
-            int cardRight = cardRight();
-            context.fill(cardLeft, y, cardRight, cardBottom, 0xFF242A35);
-            context.fill(cardLeft, y + 8, cardLeft + 5, cardBottom - 8, 0xFF20B9E8);
-            context.fill(cardLeft + 5, y, cardRight, y + 2, 0xFF343C49);
-            context.drawText(textRenderer, Text.literal("Бинд " + (i + 1)), cardLeft + 22, y + 12, 0xFFFFFFFF, true);
+
+            int x1 = cardLeft();
+            int x2 = cardRight();
+            context.fill(x1 - 1, y - 1, x2 + 1, cardBottom + 1, 0xFF090A0E);
+            context.fill(x1, y, x2, cardBottom, 0xFFB58B4B);
+            context.fill(x1 + 2, y + 2, x2 - 2, cardBottom - 2, 0xFF292831);
+            context.fill(x1 + 5, y + 5, x2 - 5, y + CARD_HEADER - 5, 0xFF1B1C24);
+            context.drawText(textRenderer, Text.literal("БИНД " + (i + 1)), x1 + 18, y + 12,
+                    0xFFF1D69B, true);
+
+            // Recessed inventory slots behind every editable message.
+            for (int j = 0; j < widgets.fields.size(); j++) {
+                int rowY = y + CARD_HEADER + j * MESSAGE_HEIGHT;
+                int slotLeft = fieldX() - 3;
+                int slotRight = x2 - 8;
+                context.fill(slotLeft, rowY - 2, slotRight, rowY + 30, 0xFF111219);
+                context.fill(slotLeft + 1, rowY - 1, slotRight - 1, rowY + 29, 0xFF393640);
+                context.fill(slotLeft + 2, rowY, slotRight - 2, rowY + 28, 0xFF20212A);
+            }
 
             int addY = y + CARD_HEADER + widgets.fields.size() * MESSAGE_HEIGHT;
-            context.fill(fieldX(), addY, cardRight - 10, addY + 28, 0xFF202631);
-            context.fill(fieldX(), addY, cardRight - 10, addY + 1, 0xFF46505F);
+            context.fill(fieldX() - 3, addY - 2, x2 - 8, addY + 30, 0xFF111219);
+            context.fill(fieldX() - 2, addY - 1, x2 - 9, addY + 29, 0xFF6F5938);
+            context.fill(fieldX() - 1, addY, x2 - 10, addY + 28, 0xFF252630);
         }
 
-        // Footer hint always reflects the currently assigned Minecraft key.
-        context.fill(left + 16, height - 58, right - 16, height - 57, 0xFF303744);
+        // Footer styled like the bottom row of an inventory window.
+        context.fill(left + 10, bottom - 45, right - 10, bottom - 44, 0xFF6D5735);
         context.drawCenteredTextWithShadow(textRenderer,
-                Text.literal("ⓘ  Нажмите " + QuickChatClient.getOpenMenuKeyName() + ", чтобы открыть меню"),
-                width / 2, height - 43, 0xFF9AA6B9);
+                Text.literal("Клавиши биндов настраиваются нажатием на кнопку справа"),
+                width / 2, bottom - 32, 0xFFC9BEAA);
 
         super.render(context, mouseX, mouseY, delta);
 
         if (contentHeight() > visibleContentBottom() - CONTENT_TOP) {
             context.drawText(textRenderer, Text.literal("Колесо мыши — прокрутка"), left + 18,
-                    height - FOOTER_HEIGHT - 2, 0xFF9AA6B9, false);
+                    height - FOOTER_HEIGHT - 2, 0xFFD0C8B8, false);
         }
         if (waitingForKey) {
             context.drawCenteredTextWithShadow(textRenderer, Text.literal("Нажмите клавишу для бинда  •  Esc — отмена"),
                     width / 2, height - 12, 0xFFFFD166);
         }
     }
+}
 }
