@@ -114,7 +114,6 @@ public class QuickChatClient implements ClientModInitializer {
             boolean sittingOrLying =
                     pose == EntityPose.SITTING
                     || pose == EntityPose.SLEEPING
-                    || pose == EntityPose.CROUCHING
                     || pose == EntityPose.SWIMMING
                     || candidate.hasVehicle();
 
