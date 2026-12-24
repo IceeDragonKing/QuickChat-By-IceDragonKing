@@ -108,9 +108,17 @@ public class QuickChatClient implements ClientModInitializer {
         for (PlayerEntity candidate : client.world.getPlayers()) {
             if (candidate == client.player || !candidate.isAlive()) continue;
 
-            // RPM sit/lay: используем позу сущности, которую сервер передаёт клиенту.
+            // RPM и другие RP-серверы могут представлять сидение/лежание
+            // разными состояниями EntityPose или посадкой на невидимую сущность.
             EntityPose pose = candidate.getPose();
-            if (pose != EntityPose.SITTING && pose != EntityPose.SLEEPING) continue;
+            boolean sittingOrLying =
+                    pose == EntityPose.SITTING
+                    || pose == EntityPose.SLEEPING
+                    || pose == EntityPose.CROUCHING
+                    || pose == EntityPose.SWIMMING
+                    || candidate.hasVehicle();
+
+            if (!sittingOrLying) continue;
 
             double distanceSquared = client.player.squaredDistanceTo(candidate);
             if (distanceSquared <= bestDistanceSquared) {
